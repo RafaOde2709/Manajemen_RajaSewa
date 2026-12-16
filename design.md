@@ -2,7 +2,8 @@
 
 > **Acuan Produk:** [docs/PRD.md](docs/PRD.md) & [docs/WORKFLOW_TIM.md](docs/WORKFLOW_TIM.md)  
 > **Referensi Brand:** `rajasewa.kotaknarsis.com` (diobservasi dari rekaman layar pengguna)  
-> **Gaya & Mode:** **Bersih & Operasional** — Mode Terang (*Light Mode*) dengan *Dark Charcoal Shell* khas RajaSewa, **Mobile-First** (`360px–430px` prioritas utama).
+> **Design Read:** Panel operasional gudang untuk petugas lapangan (HP) dan admin (desktop), bahasa visual "ledger gudang" bersih dengan bingkai charcoal RajaSewa, **Dial: ENERGY 2 / RHYTHM 2 / MOTION 2**.  
+> **Gaya & Mode:** **Bersih & Operasional** (Mode Terang + *Dark Charcoal Shell* khas RajaSewa + motif status persegi `T`/`Y` dari spreadsheet Samata), responsif HP, Tablet, dan Desktop.
 
 ---
 
@@ -11,7 +12,7 @@
 ### DNA Brand dari `rajasewa.kotaknarsis.com` yang Dipertahankan
 - **Latar kerja terang & bersih:** Putih (`#FFFFFF`) dan abu sangat terang (`#F8FAFC`) agar mudah dibaca di gudang/lapangan dari layar HP.
 - **Charcoal gelap untuk bingkai brand:** Warna `#1E2229` (seperti header & footer web RajaSewa) digunakan pada Top Bar HP dan Sidebar Desktop agar identitas RajaSewa langsung terasa.
-- **Aksen Hijau-Teal khas RajaSewa:** Warna teal/toska (`#0D9488`) dan hijau segar (`#16A34A`) sebagai identitas aksi utama dan status aktif.
+- **Aksen Hijau Daun khas RajaSewa:** Warna hijau merek `#60AD5E` (border/aksen) dan `#2F6F2E` (tombol/teks utama >= 6.1:1 WCAG AA) persis seperti stylesheet web `rajasewa.kotaknarsis.com`. Logo resmi `RajaSewa` disiapkan slotnya agar bisa langsung diganti file logo asli tanpa membuat ikon buatan.
 
 ### Peningkatan dari Web Lama (Agar Lebih Modern & Tidak Kaku)
 - **Hierarki operasional yang jelas:** Angka **Belum Balik (`T`)** dan tombol **Validasi Balik** dibuat paling mudah ditemukan dalam 1 detik di HP, tanpa dekorasi atau gradien berlebihan.
@@ -42,11 +43,11 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
   --text-on-dark: #F8FAFC;   /* Teks utama di sidebar/top bar gelap */
   --text-on-dark-muted: #94A3B8;
 
-  /* Brand RajaSewa */
-  --brand-primary: #0D9488;       /* Teal utama: CTA primer, active nav (bg-teal-600) */
-  --brand-primary-hover: #0F766E; /* Hover CTA primer (bg-teal-700) */
-  --brand-primary-soft: #F0FDFA;  /* Latar highlight lembut (bg-teal-50) */
-  --brand-green: #16A34A;         /* Hijau logo / aksen identitas RajaSewa */
+  /* Brand RajaSewa (dari CSS live rajasewa.kotaknarsis.com) */
+  --brand-primary: #2F6F2E;       /* Hijau utama (6.18:1 vs putih): CTA primer, link aktif */
+  --brand-primary-hover: #245723; /* Hover CTA primer */
+  --brand-primary-soft: #F3F9F2;  /* Latar highlight lembut */
+  --brand-green: #60AD5E;         /* Hijau merek RajaSewa: border aksen & highlight */
 
   /* Semantik Operasional */
   --status-out-bg: #FEF3C7;       /* Belum Balik (T) - latar amber terang */
@@ -70,7 +71,7 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
 ```
 
 ### Aturan Penggunaan Warna (Biar Tidak Ramai)
-- **Aksen Teal (`#0D9488`)** hanya dipakai di titik keputusan penting: tombol utama (`+ Catat Keluar`, `Validasi Balik`, `Simpan`), tab navigasi aktif, dan focus ring input.
+- **Aksen Hijau RajaSewa (`#2F6F2E` / `#60AD5E`)** hanya dipakai di titik keputusan penting: tombol utama (`+ Catat Keluar`, `Validasi Balik`, `Simpan`), tab navigasi aktif, dan focus ring input.
 - **Amber (`#B45309` / `#FEF3C7`)** dikhususkan untuk status **Belum Balik (`T`)** dan kondisi *Rusak Ringan* agar mata langsung menangkap item yang butuh tindak lanjut.
 - **Emerald (`#047857` / `#ECFDF5`)** dikhususkan untuk status **Sudah Balik (`Y`)**, stok tersedia, dan notifikasi sukses.
 - **Merah (`#DC2626`)** hanya untuk aksi destruktif (**Hapus**), **Stok Habis (`0`)**, dan pesan error.
@@ -96,12 +97,12 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
 - **Bottom Navigation (`h-16`, fixed bottom, bg `#FFFFFF`, border-t `#E2E8F0`):**
   - 3 menu persis sesuai PRD: **Dashboard** (`/dashboard`), **Barang** (`/barang`), **Peminjam** (`/peminjam`).
   - Tiap tab memiliki tinggi penuh (`>= 44px`), ikon SVG tegas (bukan emoji), dan label teks.
-  - Tab aktif ditandai garis tipis teal di sisi atas + ikon & teks `text-teal-700 font-semibold`.
+  - Tab aktif ditandai garis tipis hijau `#2F6F2E` di sisi atas + ikon & teks `text-raja-700 font-semibold`.
 
 ### Tampilan Desktop (`>= 1024px`)
 - **Sidebar Kiri Tetap (`w-60`, bg `#1E2229`):**
   - Atas: Brand **RajaSewa** + sublabel `Manajemen Aset Samata`.
-  - Tengah: 3 menu navigasi dengan indikator aktif (`bg-teal-600/15 text-teal-300 border-l-2 border-teal-400`).
+  - Tengah: 3 menu navigasi dengan indikator aktif (`bg-raja-500/15 text-raja-400 border-l-2 border-raja-500`).
   - Bawah: Info akun login (`Ahyar`) + tombol `Keluar`.
 - **Area Konten Utama:** `flex-1 bg-slate-50`, kontainer `max-w-6xl mx-auto px-6 py-6`.
 
@@ -112,7 +113,7 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
 ### A. Halaman Login (`/login`)
 - Latar `#F8FAFC` dengan satu kartu putih (`max-w-sm`, `rounded-xl`, `border-slate-200`, `p-6`) di tengah layar — langsung muat di layar HP tanpa scroll.
 - Header kartu: Wordmark **RajaSewa** (placeholder `[LOGO]` sampai file logo resmi tersedia) + judul `Masuk Dashboard Samata`.
-- Field: `username`, `password` (dengan tombol tampil/sembunyikan password), `<?= csrf_field() ?>`, dan tombol penuh `Masuk` (`bg-teal-600`, `min-h-[44px]`).
+- Field: `username`, `password` (dengan tombol tampil/sembunyikan password), `<?= csrf_field() ?>`, dan tombol penuh `Masuk` (`bg-raja-700`, `min-h-[44px]`).
 - Alert merah di atas form apabila login gagal (`session()->getFlashdata('error')`).
 
 ### B. Dashboard & Aset Keluar (`/dashboard`)
@@ -130,7 +131,7 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
      - **Baris Atas:** Nama Barang (`SONY A7 MARK 2`, tebal) + chip jumlah (`1 unit`) di kiri, Badge Status (`Belum Balik` amber / `Sudah Balik` hijau) di kanan.
      - **Baris Tengah:** Peminjam (`PANJI`) + `Tgl Pinjam`. Jika sudah balik: baris tambahan `Validasi: AHYAR • 29/07/2024`. Jika ada `catatan`: tampilkan kotak catatan singkat di bawahnya.
      - **Baris Aksi (bawah kartu, dipisah `border-t`):**
-       - Jika status `T`: tombol utama **`Validasi Balik`** (`bg-teal-600 text-white`, lebar dominan, `min-h-[44px]`) + tombol ikon `Edit` & `Hapus`.
+       - Jika status `T`: tombol utama **`Validasi Balik`** (`bg-raja-700 text-white`, lebar dominan, `min-h-[44px]`) + tombol ikon `Edit` & `Hapus`.
        - Jika status `Y`: tombol sekunder `Batal Validasi` + tombol ikon `Edit` & `Hapus`.
    - **Di Desktop — Tabel (`hidden lg:block`):**
      - Kolom berurutan: `Nama Barang`, `Jml`, `Peminjam`, `Tgl Pinjam`, `Status`, `Validasi & Tgl Balik`, `Catatan`, `Aksi`.
@@ -162,7 +163,7 @@ Salin blok token ini ke file CSS utama (`public/assets/css/app.css`) agar konsis
 - **Notifikasi Flashdata:** Banner sukses (hijau) / error (merah) di atas konten utama yang bisa ditutup manual, plus pesan error merah persis di bawah field input saat validasi form gagal.
 - **Konfirmasi Aksi Kritis:** Hapus data dan Batal Validasi wajib meminta konfirmasi jelas sebelum submit `POST`.
 - **Aksesibilitas Dasar:**
-  - Semua `<button>` dan `<a href>` memiliki `cursor-pointer` dan `focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2`.
+  - Semua `<button>` dan `<a href>` memiliki `cursor-pointer` dan `focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2`.
   - Semua tombol ikon saja wajib punya `aria-label` (mis. `aria-label="Edit SONY A7 MARK 2"`).
   - Semua modal dapat ditutup dengan tombol `Escape` dan klik backdrop.
   - Tanpa emoji dekoratif pada label tombol, judul, atau status (gunakan teks jelas dan ikon SVG yang relevan).

@@ -1,0 +1,312 @@
+@import "tailwindcss";
+@source "../../app/Views/**/*.php";
+
+@theme {
+  --color-raja-50: #F3F9F2;
+  --color-raja-100: #E4F3E3;
+  --color-raja-200: #B9DFB8;
+  --color-raja-400: #7EC47C;
+  --color-raja-500: #60AD5E;
+  --color-raja-700: #2F6F2E;
+  --color-raja-800: #245723;
+}
+
+/* Self-hosted Plus Jakarta Sans variable font (single WOFF2, zero duplicate downloads) */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/plus-jakarta-sans-var.woff2") format("woff2");
+}
+
+:root {
+  --bg-canvas: #F4F7F5;
+  --bg-surface: #FFFFFF;
+  --bg-shell-dark: #1E2229;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --brand-primary: #2F6F2E;
+  --brand-primary-hover: #245723;
+  --brand-primary-soft: #F3F9F2;
+  --brand-green: #60AD5E;
+}
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Safe-area support for mobile bottom bars */
+.rs-bottom-nav {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.rs-main-safe {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .rs-main-safe {
+    padding-bottom: 2.5rem;
+  }
+}
+
+/* Collapsible Desktop Sidebar (snappy transition without will-change layout penalty) */
+@media (min-width: 1024px) {
+  .rs-sidebar {
+    width: 15rem;
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rs-main-wrap {
+    padding-left: 15rem;
+    transition: padding-left 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .rs-sidebar-label {
+    white-space: nowrap;
+    transition: opacity 120ms ease-out;
+  }
+
+  html.rs-sidebar-collapsed .rs-sidebar {
+    width: 4.75rem;
+  }
+
+  html.rs-sidebar-collapsed .rs-main-wrap {
+    padding-left: 4.75rem;
+  }
+
+  html.rs-sidebar-collapsed .rs-sidebar-label {
+    display: none;
+    opacity: 0;
+  }
+
+  html.rs-sidebar-collapsed .rs-sidebar-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html.rs-sidebar-collapsed .rs-sidebar-head {
+    justify-content: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  html.rs-sidebar-collapsed .rs-collapse-icon {
+    transform: rotate(180deg);
+  }
+}
+
+.rs-collapse-icon {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Slim top navigation progress bar (instant tactile feedback on navbar click) */
+.rs-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  background-color: var(--brand-green);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out;
+}
+
+.rs-nav-progress.is-active {
+  opacity: 1;
+  transform: scaleX(0.72);
+}
+
+.rs-nav-progress.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+}
+
+/* Lightweight GPU-composited entrance animations (snappy, no perceptual lag) */
+@keyframes rs-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rs-enter {
+  animation: rs-fade-up 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rs-enter-1 { animation-delay: 0ms; }
+.rs-enter-2 { animation-delay: 20ms; }
+.rs-enter-3 { animation-delay: 40ms; }
+.rs-enter-4 { animation-delay: 60ms; }
+
+/* Subtle staggered row/card reveal (first 8 items only, GPU transform/opacity) */
+@keyframes rs-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rs-row-stagger {
+  animation: rs-row-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 16ms);
+}
+
+/* Animated stock progress bar (transform scaleX only -> 60fps on mobile) */
+@keyframes rs-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.rs-bar-fill {
+  transform-origin: left center;
+  animation: rs-bar-grow 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--bar-i, 0) * 20ms + 20ms);
+}
+
+/* Tab panel switch animation */
+@keyframes rs-tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rs-tab-panel:not(.hidden) {
+  animation: rs-tab-in 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Modal / Bottom Sheet transitions */
+.rs-modal [data-modal-backdrop] {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.rs-modal.is-open [data-modal-backdrop] {
+  opacity: 1;
+}
+
+.rs-modal [data-modal-panel] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  .rs-modal [data-modal-panel] {
+    transform: translateY(12px) scale(0.96);
+  }
+}
+
+.rs-modal.is-open [data-modal-panel] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Flash alert animations */
+@keyframes rs-alert-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rs-alert-enter {
+  animation: rs-alert-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.rs-alert-leave {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 180ms ease-in, transform 180ms ease-in;
+}
+
+/* One-shot highlight on newly saved/validated transaction */
+@keyframes rs-row-flash {
+  0% {
+    background-color: #E4F3E3;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.rs-row-highlight {
+  animation: rs-row-flash 1400ms ease-out 1;
+}
+
+/* Tactile press feedback */
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:not(:disabled):active {
+    transform: none;
+  }
+}
