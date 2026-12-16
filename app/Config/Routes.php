@@ -3,12 +3,12 @@
 use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
+$routes->get('/', 'AuthController::entry');
 $routes->get('login', 'AuthController::loginForm');
 $routes->post('login', 'AuthController::login');
 $routes->post('logout', 'AuthController::logout', ['filter' => 'auth']);
 
 $routes->group('', ['filter' => 'auth'], static function (RouteCollection $routes) {
-    $routes->get('/', 'DashboardController::index');
     $routes->get('dashboard', 'DashboardController::index');
 
     // Peminjaman / Aset Keluar

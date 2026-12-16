@@ -8,22 +8,40 @@ class BarangController extends BaseController
 {
     public function index()
     {
-        $search  = trim((string) $this->request->getGet('search'));
-        $kondisi = (string) ($this->request->getGet('kondisi') ?? 'all');
+        $search   = trim((string) $this->request->getGet('search'));
+        $kondisi  = (string) ($this->request->getGet('kondisi') ?? 'all');
+        $kategori = trim((string) ($this->request->getGet('kategori') ?? 'all'));
+
         if (! in_array($kondisi, ['all', 'baik', 'rusak_ringan', 'perbaikan'], true)) {
             $kondisi = 'all';
         }
+        if ($kategori === '') {
+            $kategori = 'all';
+        }
 
         $barangModel = new BarangModel();
+        $allBarang   = $barangModel->getAllOrdered();
+
+        $kategoriMap = [];
+        foreach ($allBarang as $row) {
+            $kat = trim((string) ($row['kategori'] ?? ''));
+            if ($kat !== '') {
+                $kategoriMap[$kat] = true;
+            }
+        }
+        $kategoriOptions = array_keys($kategoriMap);
+        sort($kategoriOptions, SORT_NATURAL | SORT_FLAG_CASE);
 
         return view('barang/index', [
-            'title'       => 'Master Barang - RajaSewa',
-            'user'        => session()->get('user'),
-            'filters'     => [
-                'search'  => $search,
-                'kondisi' => $kondisi,
+            'title'            => 'Master Barang - RajaSewa',
+            'user'             => session()->get('user'),
+            'filters'          => [
+                'search'   => $search,
+                'kondisi'  => $kondisi,
+                'kategori' => $kategori,
             ],
-            'barang_list' => $barangModel->getFiltered($search, $kondisi),
+            'kategori_options' => $kategoriOptions,
+            'barang_list'      => $allBarang,
         ]);
     }
 

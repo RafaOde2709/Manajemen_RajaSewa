@@ -21,7 +21,15 @@ class BarangModel extends Model
         'catatan',
     ];
 
-    public function getFiltered(string $search = '', string $kondisi = 'all'): array
+    public function getAllOrdered(): array
+    {
+        return $this->builder()
+            ->orderBy('nama_barang', 'ASC')
+            ->get()
+            ->getResultArray();
+    }
+
+    public function getFiltered(string $search = '', string $kondisi = 'all', string $kategori = 'all'): array
     {
         $builder = $this->builder();
 
@@ -35,6 +43,10 @@ class BarangModel extends Model
 
         if (in_array($kondisi, ['baik', 'rusak_ringan', 'perbaikan'], true)) {
             $builder->where('kondisi', $kondisi);
+        }
+
+        if ($kategori !== '' && $kategori !== 'all') {
+            $builder->where('kategori', $kategori);
         }
 
         return $builder->orderBy('nama_barang', 'ASC')->get()->getResultArray();

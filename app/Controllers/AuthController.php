@@ -6,6 +6,15 @@ use App\Models\UserModel;
 
 class AuthController extends BaseController
 {
+    /**
+     * Root entry point: renders login directly (HTTP 200) for guests to avoid
+     * an unnecessary 302 redirect chain, or forwards authenticated staff to /dashboard.
+     */
+    public function entry()
+    {
+        return $this->loginForm();
+    }
+
     public function loginForm()
     {
         if (session()->get('user')) {

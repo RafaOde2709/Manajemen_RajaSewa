@@ -92,12 +92,10 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
     </div>
 
     <!-- Full-Width Filter Bar -->
-    <section aria-label="Pencarian dan Filter" class="rs-enter rs-enter-1 rounded-xl border border-slate-200 bg-white p-3 mb-4">
+    <section aria-label="Pencarian dan Filter" class="rs-enter rs-enter-1 rounded-xl border border-slate-200 bg-white p-3 mb-4" data-dashboard-filter-bar>
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
-            <form method="get" action="<?= base_url('dashboard') ?>" class="flex-1 flex flex-col sm:flex-row gap-2">
-                <?php if ($statusFilter !== 'all'): ?>
-                    <input type="hidden" name="status" value="<?= esc($statusFilter) ?>">
-                <?php endif; ?>
+            <form method="get" action="<?= base_url('dashboard') ?>" data-dashboard-search-form class="flex-1 flex flex-col sm:flex-row gap-2">
+                <input type="hidden" name="status" value="<?= esc($statusFilter) ?>" data-dashboard-status-input>
 
                 <div class="relative flex-1">
                     <label for="dashboard-search" class="sr-only">Cari barang atau peminjam</label>
@@ -112,29 +110,35 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
 
                 <div class="flex items-center gap-2">
                     <button type="submit"
-                            class="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-lg bg-[#1E2229] hover:bg-slate-800 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
+                            class="flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
                         Cari
                     </button>
-                    <?php if ($hasFilter): ?>
-                        <a href="<?= base_url('dashboard') ?>"
-                           class="min-h-[42px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
-                            Reset
-                        </a>
-                    <?php endif; ?>
+                    <a href="<?= base_url('dashboard') ?>"
+                       data-dashboard-ajax
+                       data-dashboard-reset
+                       class="<?= $hasFilter ? '' : 'hidden ' ?>min-h-[42px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+                        Reset
+                    </a>
                 </div>
             </form>
 
             <!-- Status Filter Pills -->
-            <div class="grid grid-cols-3 md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0" role="navigation" aria-label="Filter status pengembalian">
+            <div data-dashboard-pills class="grid grid-cols-3 md:flex items-center gap-1 bg-slate-100 p-1 rounded-lg shrink-0" role="navigation" aria-label="Filter status pengembalian">
                 <a href="<?= esc($buildDashboardUrl('all', null, 1)) ?>"
+                   data-dashboard-ajax
+                   data-status-pill="all"
                    class="min-h-[36px] px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-center inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 <?= $statusFilter === 'all' ? 'bg-white text-slate-900 font-semibold shadow-xs' : 'text-slate-700 hover:text-slate-900' ?>">
                     Semua
                 </a>
                 <a href="<?= esc($buildDashboardUrl('T', null, 1)) ?>"
+                   data-dashboard-ajax
+                   data-status-pill="T"
                    class="min-h-[36px] px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-center inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 <?= $statusFilter === 'T' ? 'bg-amber-100 text-amber-950 font-semibold border border-amber-300' : 'text-slate-700 hover:text-slate-900' ?>">
                     Belum (T)
                 </a>
                 <a href="<?= esc($buildDashboardUrl('Y', null, 1)) ?>"
+                   data-dashboard-ajax
+                   data-status-pill="Y"
                    class="min-h-[36px] px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium text-center inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 <?= $statusFilter === 'Y' ? 'bg-raja-100 text-raja-800 font-semibold border border-raja-500' : 'text-slate-700 hover:text-slate-900' ?>">
                     Balik (Y)
                 </a>
@@ -146,6 +150,8 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
     <section aria-label="Ringkasan Aset" class="rs-enter rs-enter-2 grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-5">
         <!-- Banner 1: Solid RajaSewa Deep Green (Primary Focal) -->
         <a href="<?= esc($buildDashboardUrl('T', null, 1)) ?>"
+           data-dashboard-ajax
+           data-status-pill-trigger="T"
            class="group rounded-xl bg-raja-700 hover:bg-raja-800 text-white px-5 py-4 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
             <span data-count-up="<?= (int) ($summary['belum_balik'] ?? 0) ?>" class="text-2xl sm:text-3xl font-bold tabular-nums leading-tight"><?= (int) ($summary['belum_balik'] ?? 0) ?></span>
             <span class="text-xs font-semibold text-raja-100 mt-1">Belum Balik (T)</span>
@@ -154,6 +160,8 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
 
         <!-- Banner 2: Soft RajaSewa Mint -->
         <a href="<?= esc($buildDashboardUrl('Y', null, 1)) ?>"
+           data-dashboard-ajax
+           data-status-pill-trigger="Y"
            class="group rounded-xl bg-raja-100 hover:bg-raja-200/70 border border-raja-200 text-raja-800 px-5 py-4 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-1 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
             <span data-count-up="<?= (int) ($summary['sudah_balik'] ?? 0) ?>" class="text-2xl sm:text-3xl font-bold tabular-nums leading-tight"><?= (int) ($summary['sudah_balik'] ?? 0) ?></span>
             <span class="text-xs font-semibold text-raja-800 mt-1">Sudah Balik (Y)</span>
@@ -242,6 +250,8 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                         <?php foreach ($peminjam_aktif as $holder): ?>
                             <li class="py-2.5 first:pt-0 last:pb-0">
                                 <a href="<?= esc($buildDashboardUrl('T', (string) $holder['nama'], 1)) ?>"
+                                   data-dashboard-ajax
+                                   data-status-pill-trigger="T"
                                    class="flex items-center justify-between gap-2 group rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                     <span class="text-xs font-semibold text-slate-800 group-hover:text-raja-700 truncate"><?= esc($holder['nama']) ?></span>
                                     <span class="shrink-0 text-xs font-semibold text-amber-900 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded tabular-nums">
@@ -257,7 +267,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
 
         <!-- Right Panel (8 cols): Daftar Aset Keluar Card -->
         <section aria-label="Daftar Aset Keluar" class="rs-enter rs-enter-4 xl:col-span-8 min-w-0">
-            <div class="rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <div id="dashboard-list-zone" data-dashboard-list class="rounded-xl border border-slate-200 bg-white overflow-hidden transition-opacity duration-150">
                 <!-- Card Header with Count Badge -->
                 <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
                     <h2 class="text-base font-bold text-slate-900">Daftar Aset Keluar</h2>
@@ -272,6 +282,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                             <h3 class="text-base font-semibold text-slate-900">Tidak ada data yang cocok dengan filter ini</h3>
                             <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Coba ubah kata kunci pencarian atau reset filter untuk melihat semua catatan aset Samata.</p>
                             <a href="<?= base_url('dashboard') ?>"
+                               data-dashboard-ajax
                                class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                 Reset Filter
                             </a>
@@ -533,6 +544,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                             <nav aria-label="Navigasi halaman transaksi" class="inline-flex items-center gap-1.5">
                                 <?php if ((int) $pg['page'] > 1): ?>
                                     <a href="<?= esc($buildDashboardUrl(null, null, (int) $pg['page'] - 1)) ?>"
+                                       data-dashboard-ajax
                                        class="min-h-[36px] px-3 py-1.5 inline-flex items-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                         Sebelumnya
                                     </a>
@@ -544,6 +556,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
 
                                 <?php if ((int) $pg['page'] < (int) $pg['total_pages']): ?>
                                     <a href="<?= esc($buildDashboardUrl(null, null, (int) $pg['page'] + 1)) ?>"
+                                       data-dashboard-ajax
                                        class="min-h-[36px] px-3 py-1.5 inline-flex items-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                         Berikutnya
                                     </a>

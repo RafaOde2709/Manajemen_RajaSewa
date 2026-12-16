@@ -17,7 +17,7 @@ class PeminjamController extends BaseController
             'filters'       => [
                 'search' => $search,
             ],
-            'peminjam_list' => $peminjamModel->getFilteredWithLoanCount($search),
+            'peminjam_list' => $peminjamModel->getFilteredWithLoanCount(''),
         ]);
     }
 

@@ -18,6 +18,24 @@ class App extends BaseConfig
      */
     public string $baseURL = 'http://localhost:8080/';
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        // Auto-adapt baseURL for localhost, LAN IP, and Cloudflare/Ngrok HTTPS tunnels
+        if (PHP_SAPI !== 'cli' && ! empty($_SERVER['HTTP_HOST'])) {
+            $host = (string) $_SERVER['HTTP_HOST'];
+            if (preg_match('/^[a-zA-Z0-9.-]+(:\d+)?$/', $host) === 1) {
+                $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+                $isHttps        = $forwardedProto === 'https'
+                    || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                    || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
+
+                $this->baseURL = ($isHttps ? 'https' : 'http') . '://' . $host . '/';
+            }
+        }
+    }
+
     /**
      * Allowed Hostnames in the Site URL other than the hostname in the baseURL.
      * If you want to accept multiple Hostnames, set this.
@@ -40,7 +58,7 @@ class App extends BaseConfig
      * something else. If you have configured your web server to remove this file
      * from your site URIs, set this variable to an empty string.
      */
-    public string $indexPage = 'index.php';
+    public string $indexPage = '';
 
     /**
      * --------------------------------------------------------------------------
@@ -134,7 +152,7 @@ class App extends BaseConfig
      * @see https://www.php.net/manual/en/timezones.php for list of timezones
      *      supported by PHP.
      */
-    public string $appTimezone = 'UTC';
+    public string $appTimezone = 'Asia/Makassar';
 
     /**
      * --------------------------------------------------------------------------

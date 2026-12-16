@@ -194,6 +194,56 @@ class Database extends Config
     {
         parent::__construct();
 
+        // Hide raw SQL errors in production
+        $this->default['DBDebug'] = (ENVIRONMENT !== 'production');
+
+        // Auto-map Railway / cloud MySQL environment variables when present
+        $url = getenv('MYSQL_URL') ?: (getenv('MYSQL_PRIVATE_URL') ?: (getenv('DATABASE_URL') ?: ''));
+        if ($url !== '' && $url !== false) {
+            $parts = parse_url($url);
+            if (is_array($parts)) {
+                if (! empty($parts['host'])) {
+                    $this->default['hostname'] = $parts['host'];
+                }
+                if (! empty($parts['port'])) {
+                    $this->default['port'] = (int) $parts['port'];
+                }
+                if (! empty($parts['user'])) {
+                    $this->default['username'] = rawurldecode($parts['user']);
+                }
+                if (isset($parts['pass']) && $parts['pass'] !== '') {
+                    $this->default['password'] = rawurldecode($parts['pass']);
+                }
+                if (! empty($parts['path'])) {
+                    $dbName = ltrim($parts['path'], '/');
+                    if ($dbName !== '') {
+                        $this->default['database'] = $dbName;
+                    }
+                }
+            }
+        }
+
+        $host = getenv('MYSQLHOST') ?: getenv('DB_HOST');
+        if ($host !== false && $host !== '') {
+            $this->default['hostname'] = $host;
+        }
+        $port = getenv('MYSQLPORT') ?: getenv('DB_PORT');
+        if ($port !== false && $port !== '') {
+            $this->default['port'] = (int) $port;
+        }
+        $db = getenv('MYSQLDATABASE') ?: getenv('DB_DATABASE');
+        if ($db !== false && $db !== '') {
+            $this->default['database'] = $db;
+        }
+        $user = getenv('MYSQLUSER') ?: getenv('DB_USERNAME');
+        if ($user !== false && $user !== '') {
+            $this->default['username'] = $user;
+        }
+        $pass = getenv('MYSQLPASSWORD') ?: getenv('DB_PASSWORD');
+        if ($pass !== false && $pass !== '') {
+            $this->default['password'] = $pass;
+        }
+
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.

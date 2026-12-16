@@ -11,34 +11,13 @@
   --color-raja-800: #245723;
 }
 
-/* Self-hosted Plus Jakarta Sans (zero render-blocking third-party fonts) */
+/* Self-hosted Plus Jakarta Sans variable font (single WOFF2, zero duplicate downloads) */
 @font-face {
   font-family: "Plus Jakarta Sans";
   font-style: normal;
-  font-weight: 400;
+  font-weight: 400 700;
   font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-400.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-500.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-600.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Plus Jakarta Sans";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("../fonts/plus-jakarta-sans-700.woff2") format("woff2");
+  src: url("../fonts/plus-jakarta-sans-var.woff2") format("woff2");
 }
 
 :root {
@@ -102,22 +81,21 @@
   }
 }
 
-/* Collapsible Desktop Sidebar (smooth, lightweight width/padding transition) */
+/* Collapsible Desktop Sidebar (snappy transition without will-change layout penalty) */
 @media (min-width: 1024px) {
   .rs-sidebar {
     width: 15rem;
-    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: width;
+    transition: width 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .rs-main-wrap {
     padding-left: 15rem;
-    transition: padding-left 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: padding-left 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .rs-sidebar-label {
     white-space: nowrap;
-    transition: opacity 160ms ease-out;
+    transition: opacity 120ms ease-out;
   }
 
   html.rs-sidebar-collapsed .rs-sidebar {
@@ -151,35 +129,61 @@
 }
 
 .rs-collapse-icon {
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Lightweight GPU-composited entrance animations (run once, never loop) */
+/* Slim top navigation progress bar (instant tactile feedback on navbar click) */
+.rs-nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  background-color: var(--brand-green);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out;
+}
+
+.rs-nav-progress.is-active {
+  opacity: 1;
+  transform: scaleX(0.72);
+}
+
+.rs-nav-progress.is-done {
+  opacity: 0;
+  transform: scaleX(1);
+}
+
+/* Lightweight GPU-composited entrance animations (snappy, no perceptual lag) */
 @keyframes rs-fade-up {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.99);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .rs-enter {
-  animation: rs-fade-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rs-fade-up 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.rs-enter-1 { animation-delay: 40ms; }
-.rs-enter-2 { animation-delay: 100ms; }
-.rs-enter-3 { animation-delay: 165ms; }
-.rs-enter-4 { animation-delay: 230ms; }
+.rs-enter-1 { animation-delay: 0ms; }
+.rs-enter-2 { animation-delay: 20ms; }
+.rs-enter-3 { animation-delay: 40ms; }
+.rs-enter-4 { animation-delay: 60ms; }
 
 /* Subtle staggered row/card reveal (first 8 items only, GPU transform/opacity) */
 @keyframes rs-row-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -188,8 +192,8 @@
 }
 
 .rs-row-stagger {
-  animation: rs-row-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--stagger-i, 0) * 32ms + 180ms);
+  animation: rs-row-in 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 16ms);
 }
 
 /* Animated stock progress bar (transform scaleX only -> 60fps on mobile) */
@@ -204,15 +208,15 @@
 
 .rs-bar-fill {
   transform-origin: left center;
-  animation: rs-bar-grow 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--bar-i, 0) * 55ms + 140ms);
+  animation: rs-bar-grow 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--bar-i, 0) * 20ms + 20ms);
 }
 
 /* Tab panel switch animation */
 @keyframes rs-tab-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -221,7 +225,7 @@
 }
 
 .rs-tab-panel:not(.hidden) {
-  animation: rs-tab-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rs-tab-in 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Modal / Bottom Sheet transitions */

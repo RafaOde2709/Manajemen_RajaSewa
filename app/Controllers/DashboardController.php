@@ -35,7 +35,6 @@ class DashboardController extends BaseController
             'pagination'       => $paginated['pagination'],
             'barang_options'   => $barangModel->getOptions(),
             'peminjam_options' => $peminjamModel->getOptions(),
-            'stok_habis'       => $barangModel->getOutOfStock(),
             'peminjam_aktif'   => $peminjamModel->getActiveHolders(),
         ]);
     }

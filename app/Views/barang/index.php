@@ -1,15 +1,17 @@
 <?= $this->extend('layouts/app') ?>
 
 <?php
-$searchQuery   = $filters['search'] ?? '';
-$kondisiFilter = $filters['kondisi'] ?? 'all';
-$hasFilter     = ($searchQuery !== '' || $kondisiFilter !== 'all');
-$reopenModal   = (string) (session()->getFlashdata('modal') ?? '');
-$reopenAction  = (string) (session()->getFlashdata('modal_action') ?? '');
-$fieldErrors   = session()->getFlashdata('errors') ?? [];
-$flashError    = (string) (session()->getFlashdata('error') ?? '');
-$isCreateOpen  = ($reopenModal === 'modal-barang-create');
-$isEditOpen    = ($reopenModal === 'modal-barang-edit');
+$searchQuery     = $filters['search'] ?? '';
+$kondisiFilter   = $filters['kondisi'] ?? 'all';
+$kategoriFilter  = $filters['kategori'] ?? 'all';
+$kategoriOptions = $kategori_options ?? [];
+$hasFilter       = ($searchQuery !== '' || $kondisiFilter !== 'all' || $kategoriFilter !== 'all');
+$reopenModal     = (string) (session()->getFlashdata('modal') ?? '');
+$reopenAction    = (string) (session()->getFlashdata('modal_action') ?? '');
+$fieldErrors     = session()->getFlashdata('errors') ?? [];
+$flashError      = (string) (session()->getFlashdata('error') ?? '');
+$isCreateOpen    = ($reopenModal === 'modal-barang-create');
+$isEditOpen      = ($reopenModal === 'modal-barang-edit');
 
 $kondisiBadge = static function (string $kondisi): array {
     return match ($kondisi) {
@@ -18,6 +20,33 @@ $kondisiBadge = static function (string $kondisi): array {
         default        => ['Baik', 'bg-raja-50 text-raja-700 border-raja-200'],
     };
 };
+
+$matchesFilter = static function (array $b) use ($searchQuery, $kondisiFilter, $kategoriFilter): bool {
+    if ($kondisiFilter !== 'all' && (string) ($b['kondisi'] ?? '') !== $kondisiFilter) {
+        return false;
+    }
+    $itemKategori = trim((string) ($b['kategori'] ?? ''));
+    if ($kategoriFilter !== 'all' && strcasecmp($itemKategori, $kategoriFilter) !== 0) {
+        return false;
+    }
+    if ($searchQuery !== '') {
+        $haystack = strtolower(
+            ($b['nama_barang'] ?? '') . ' ' . ($b['kode_barang'] ?? '') . ' ' . $itemKategori . ' ' . ($b['catatan'] ?? '')
+        );
+        if (! str_contains($haystack, strtolower($searchQuery))) {
+            return false;
+        }
+    }
+    return true;
+};
+
+$totalBarangCount   = count($barang_list);
+$visibleBarangCount = 0;
+foreach ($barang_list as $bCheck) {
+    if ($matchesFilter($bCheck)) {
+        $visibleBarangCount++;
+    }
+}
 ?>
 
 <?= $this->section('content') ?>
@@ -39,9 +68,9 @@ $kondisiBadge = static function (string $kondisi): array {
         </button>
     </div>
 
-    <!-- Filter Bar -->
-    <section aria-label="Pencarian dan Filter Barang" class="rs-enter rs-enter-2 rounded-xl border border-slate-200 bg-white p-3 mb-4">
-        <form method="get" action="<?= base_url('barang') ?>" class="flex flex-col sm:flex-row gap-2.5">
+    <!-- Filter Bar (instant client-side filtering with SSR fallback) -->
+    <section aria-label="Pencarian dan Filter Barang" class="rs-enter rs-enter-2 rounded-xl border border-slate-200 bg-white p-3 mb-4 space-y-2.5" data-barang-filter-root>
+        <form method="get" action="<?= base_url('barang') ?>" data-barang-filter-form class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
                 <label for="barang-search" class="sr-only">Cari nama, kode, atau kategori barang</label>
                 <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -53,7 +82,20 @@ $kondisiBadge = static function (string $kondisi): array {
                        class="w-full min-h-[44px] pl-10 pr-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 placeholder:text-slate-500 focus:border-raja-700 focus:outline-none focus:ring-2 focus:ring-raja-500/25">
             </div>
 
-            <div class="sm:w-48">
+            <?php if (! empty($kategoriOptions)): ?>
+                <div class="sm:w-44">
+                    <label for="barang-kategori" class="sr-only">Filter kategori barang</label>
+                    <select id="barang-kategori" name="kategori"
+                            class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-raja-700 focus:outline-none focus:ring-2 focus:ring-raja-500/25">
+                        <option value="all" <?= $kategoriFilter === 'all' ? 'selected' : '' ?>>Semua Kategori</option>
+                        <?php foreach ($kategoriOptions as $katOpt): ?>
+                            <option value="<?= esc($katOpt) ?>" <?= strcasecmp($kategoriFilter, $katOpt) === 0 ? 'selected' : '' ?>><?= esc($katOpt) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+            <?php endif; ?>
+
+            <div class="sm:w-44">
                 <label for="barang-kondisi" class="sr-only">Filter kondisi barang</label>
                 <select id="barang-kondisi" name="kondisi"
                         class="w-full min-h-[44px] px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-900 focus:border-raja-700 focus:outline-none focus:ring-2 focus:ring-raja-500/25">
@@ -66,48 +108,81 @@ $kondisiBadge = static function (string $kondisi): array {
 
             <div class="flex items-center gap-2">
                 <button type="submit"
-                        class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg bg-[#1E2229] hover:bg-slate-800 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
+                        class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
                     Terapkan
                 </button>
-                <?php if ($hasFilter): ?>
-                    <a href="<?= base_url('barang') ?>"
-                       class="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
-                        Reset
-                    </a>
-                <?php endif; ?>
+                <button type="button"
+                        data-barang-reset
+                        class="<?= $hasFilter ? '' : 'hidden ' ?>min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+                    Reset
+                </button>
             </div>
         </form>
+
+        <?php if (! empty($kategoriOptions)): ?>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Pilih cepat kategori barang">
+                    <button type="button"
+                            data-kategori-chip="all"
+                            aria-pressed="<?= $kategoriFilter === 'all' ? 'true' : 'false' ?>"
+                            class="min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 <?= $kategoriFilter === 'all' ? 'bg-raja-700 text-white border-raja-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' ?>">
+                        Semua
+                    </button>
+                    <?php foreach ($kategoriOptions as $katOpt): ?>
+                        <?php $isKatActive = (strcasecmp($kategoriFilter, $katOpt) === 0); ?>
+                        <button type="button"
+                                data-kategori-chip="<?= esc($katOpt) ?>"
+                                aria-pressed="<?= $isKatActive ? 'true' : 'false' ?>"
+                                class="min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 <?= $isKatActive ? 'bg-raja-700 text-white border-raja-700' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100' ?>">
+                            <?= esc($katOpt) ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+
+                <p class="text-xs text-slate-600 tabular-nums shrink-0" data-barang-count data-total="<?= $totalBarangCount ?>">
+                    Menampilkan <span class="font-semibold text-slate-900" data-barang-visible><?= $visibleBarangCount ?></span> dari <span class="font-semibold text-slate-900"><?= $totalBarangCount ?></span> barang
+                </p>
+            </div>
+        <?php endif; ?>
     </section>
 
     <!-- Data Section -->
     <?php if (empty($barang_list)): ?>
         <div class="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <?php if ($hasFilter): ?>
-                <h2 class="text-base font-semibold text-slate-900">Barang tidak ditemukan</h2>
-                <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tidak ada barang yang cocok dengan pencarian atau filter kondisi saat ini.</p>
-                <a href="<?= base_url('barang') ?>"
-                   class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
-                    Reset Filter
-                </a>
-            <?php else: ?>
-                <h2 class="text-base font-semibold text-slate-900">Belum ada data barang</h2>
-                <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tambahkan daftar alat dan inventaris Samata agar bisa dipilih saat mencatat aset keluar.</p>
-                <button type="button" data-modal-open="modal-barang-create"
-                        class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
-                    Tambah Barang
-                </button>
-            <?php endif; ?>
+            <h2 class="text-base font-semibold text-slate-900">Belum ada data barang</h2>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tambahkan daftar alat dan inventaris Samata agar bisa dipilih saat mencatat aset keluar.</p>
+            <button type="button" data-modal-open="modal-barang-create"
+                    class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
+                Tambah Barang
+            </button>
         </div>
     <?php else: ?>
+        <!-- Live Filter Empty State -->
+        <div data-barang-empty class="<?= $visibleBarangCount === 0 ? '' : 'hidden ' ?>rounded-xl border border-slate-200 bg-white px-6 py-12 text-center mb-4">
+            <h2 class="text-base font-semibold text-slate-900">Barang tidak ditemukan</h2>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tidak ada barang yang cocok dengan pencarian, kategori, atau filter kondisi saat ini.</p>
+            <button type="button" data-barang-reset
+                    class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
+                Reset Filter
+            </button>
+        </div>
+
         <!-- Mobile & Tablet Responsive Card List (< lg) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden">
+        <div data-barang-mobile-list class="<?= $visibleBarangCount === 0 ? 'hidden ' : '' ?>grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden">
             <?php foreach ($barang_list as $b): ?>
                 <?php
                 [$kondisiLabel, $kondisiClass] = $kondisiBadge((string) $b['kondisi']);
                 $stokTersedia = (int) $b['stok_tersedia'];
                 $stokTotal    = (int) $b['stok_total'];
+                $itemKat      = trim((string) ($b['kategori'] ?? ''));
+                $itemSearch   = strtolower(($b['nama_barang'] ?? '') . ' ' . ($b['kode_barang'] ?? '') . ' ' . $itemKat . ' ' . ($b['catatan'] ?? ''));
+                $isVisible    = $matchesFilter($b);
                 ?>
-                <article class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+                <article data-barang-item="card"
+                         data-search="<?= esc($itemSearch) ?>"
+                         data-kondisi="<?= esc($b['kondisi']) ?>"
+                         data-kategori="<?= esc(strtolower($itemKat)) ?>"
+                         class="<?= $isVisible ? '' : 'hidden ' ?>rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
                     <div class="space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -169,7 +244,7 @@ $kondisiBadge = static function (string $kondisi): array {
         </div>
 
         <!-- Desktop Table (>= lg) -->
-        <div class="rs-enter rs-enter-3 hidden lg:block rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div data-barang-desktop-table class="<?= $visibleBarangCount === 0 ? 'hidden ' : 'hidden lg:block ' ?>rs-enter rs-enter-3 rounded-xl border border-slate-200 bg-white overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -189,8 +264,15 @@ $kondisiBadge = static function (string $kondisi): array {
                             [$kondisiLabel, $kondisiClass] = $kondisiBadge((string) $b['kondisi']);
                             $stokTersedia = (int) $b['stok_tersedia'];
                             $stokTotal    = (int) $b['stok_total'];
+                            $itemKat      = trim((string) ($b['kategori'] ?? ''));
+                            $itemSearch   = strtolower(($b['nama_barang'] ?? '') . ' ' . ($b['kode_barang'] ?? '') . ' ' . $itemKat . ' ' . ($b['catatan'] ?? ''));
+                            $isVisible    = $matchesFilter($b);
                             ?>
-                            <tr class="hover:bg-slate-50/70 transition-colors">
+                            <tr data-barang-item="row"
+                                data-search="<?= esc($itemSearch) ?>"
+                                data-kondisi="<?= esc($b['kondisi']) ?>"
+                                data-kategori="<?= esc(strtolower($itemKat)) ?>"
+                                class="<?= $isVisible ? '' : 'hidden ' ?>hover:bg-slate-50/70 transition-colors">
                                 <td class="py-2.5 px-3.5 text-xs font-medium text-slate-600 tabular-nums"><?= esc($b['kode_barang'] ?: '-') ?></td>
                                 <td class="py-2.5 px-3.5 font-semibold text-slate-900"><?= esc($b['nama_barang']) ?></td>
                                 <td class="py-2.5 px-3.5 text-slate-600"><?= esc($b['kategori'] ?: '-') ?></td>

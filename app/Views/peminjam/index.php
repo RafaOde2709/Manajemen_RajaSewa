@@ -23,6 +23,21 @@ $toWaUrl = static function (?string $phone): ?string {
     }
     return 'https://wa.me/' . $digits;
 };
+
+$matchesPeminjam = static function (array $p) use ($searchQuery): bool {
+    if ($searchQuery === '') {
+        return true;
+    }
+    $haystack = strtolower(($p['nama'] ?? '') . ' ' . ($p['no_hp'] ?? '') . ' ' . ($p['keterangan'] ?? ''));
+    return str_contains($haystack, strtolower($searchQuery));
+};
+
+$visiblePeminjamCount = 0;
+foreach ($peminjam_list as $pCheck) {
+    if ($matchesPeminjam($pCheck)) {
+        $visiblePeminjamCount++;
+    }
+}
 ?>
 
 <?= $this->section('content') ?>
@@ -44,9 +59,9 @@ $toWaUrl = static function (?string $phone): ?string {
         </button>
     </div>
 
-    <!-- Search Toolbar -->
-    <section aria-label="Pencarian Peminjam" class="rs-enter rs-enter-2 rounded-xl border border-slate-200 bg-white p-3 mb-4">
-        <form method="get" action="<?= base_url('peminjam') ?>" class="flex flex-col sm:flex-row gap-2.5">
+    <!-- Search Toolbar (instant client-side search with SSR fallback) -->
+    <section aria-label="Pencarian Peminjam" class="rs-enter rs-enter-2 rounded-xl border border-slate-200 bg-white p-3 mb-4" data-peminjam-filter-root>
+        <form method="get" action="<?= base_url('peminjam') ?>" data-peminjam-filter-form class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
                 <label for="peminjam-search" class="sr-only">Cari nama, nomor HP, atau keterangan</label>
                 <svg class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -60,15 +75,14 @@ $toWaUrl = static function (?string $phone): ?string {
 
             <div class="flex items-center gap-2">
                 <button type="submit"
-                        class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg bg-[#1E2229] hover:bg-slate-800 text-white text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2">
+                        class="flex-1 sm:flex-none min-h-[44px] px-4 py-2 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
                     Cari
                 </button>
-                <?php if ($hasFilter): ?>
-                    <a href="<?= base_url('peminjam') ?>"
-                       class="min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
-                        Reset
-                    </a>
-                <?php endif; ?>
+                <button type="button"
+                        data-peminjam-reset
+                        class="<?= $hasFilter ? '' : 'hidden ' ?>min-h-[44px] px-3.5 py-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+                    Reset
+                </button>
             </div>
         </form>
     </section>
@@ -76,31 +90,35 @@ $toWaUrl = static function (?string $phone): ?string {
     <!-- Data Section -->
     <?php if (empty($peminjam_list)): ?>
         <div class="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
-            <?php if ($hasFilter): ?>
-                <h2 class="text-base font-semibold text-slate-900">Peminjam tidak ditemukan</h2>
-                <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tidak ada data peminjam yang cocok dengan kata kunci pencarian.</p>
-                <a href="<?= base_url('peminjam') ?>"
-                   class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
-                    Reset Pencarian
-                </a>
-            <?php else: ?>
-                <h2 class="text-base font-semibold text-slate-900">Belum ada data peminjam</h2>
-                <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tambahkan daftar kru atau penyewa agar pencatatan aset keluar lebih cepat.</p>
-                <button type="button" data-modal-open="modal-peminjam-create"
-                        class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
-                    Tambah Peminjam
-                </button>
-            <?php endif; ?>
+            <h2 class="text-base font-semibold text-slate-900">Belum ada data peminjam</h2>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tambahkan daftar kru atau penyewa agar pencatatan aset keluar lebih cepat.</p>
+            <button type="button" data-modal-open="modal-peminjam-create"
+                    class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700 focus-visible:ring-offset-2">
+                Tambah Peminjam
+            </button>
         </div>
     <?php else: ?>
+        <div data-peminjam-empty class="<?= $visiblePeminjamCount === 0 ? '' : 'hidden ' ?>rounded-xl border border-slate-200 bg-white px-6 py-12 text-center mb-4">
+            <h2 class="text-base font-semibold text-slate-900">Peminjam tidak ditemukan</h2>
+            <p class="text-sm text-slate-600 mt-1 max-w-md mx-auto">Tidak ada data peminjam yang cocok dengan kata kunci pencarian.</p>
+            <button type="button" data-peminjam-reset
+                    class="mt-5 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
+                Reset Pencarian
+            </button>
+        </div>
+
         <!-- Mobile & Tablet Responsive Card List (< lg) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden">
+        <div data-peminjam-mobile-list class="<?= $visiblePeminjamCount === 0 ? 'hidden ' : '' ?>grid grid-cols-1 sm:grid-cols-2 gap-3 lg:hidden">
             <?php foreach ($peminjam_list as $p): ?>
                 <?php
                 $activeCount = (int) ($p['sedang_pinjam_count'] ?? 0);
                 $waUrl       = $toWaUrl($p['no_hp'] ?? null);
+                $pSearch     = strtolower(($p['nama'] ?? '') . ' ' . ($p['no_hp'] ?? '') . ' ' . ($p['keterangan'] ?? ''));
+                $pVisible    = $matchesPeminjam($p);
                 ?>
-                <article class="rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
+                <article data-peminjam-item="card"
+                         data-search="<?= esc($pSearch) ?>"
+                         class="<?= $pVisible ? '' : 'hidden ' ?>rounded-xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3">
                     <div class="space-y-2">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
@@ -162,7 +180,7 @@ $toWaUrl = static function (?string $phone): ?string {
         </div>
 
         <!-- Desktop Table (>= lg) -->
-        <div class="rs-enter rs-enter-3 hidden lg:block rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div data-peminjam-desktop-table class="<?= $visiblePeminjamCount === 0 ? 'hidden ' : 'hidden lg:block ' ?>rs-enter rs-enter-3 rounded-xl border border-slate-200 bg-white overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
@@ -180,8 +198,12 @@ $toWaUrl = static function (?string $phone): ?string {
                             <?php
                             $activeCount = (int) ($p['sedang_pinjam_count'] ?? 0);
                             $waUrl       = $toWaUrl($p['no_hp'] ?? null);
+                            $pSearch     = strtolower(($p['nama'] ?? '') . ' ' . ($p['no_hp'] ?? '') . ' ' . ($p['keterangan'] ?? ''));
+                            $pVisible    = $matchesPeminjam($p);
                             ?>
-                            <tr class="hover:bg-slate-50/70 transition-colors">
+                            <tr data-peminjam-item="row"
+                                data-search="<?= esc($pSearch) ?>"
+                                class="<?= $pVisible ? '' : 'hidden ' ?>hover:bg-slate-50/70 transition-colors">
                                 <td class="py-2.5 px-3.5 text-xs text-slate-500 tabular-nums"><?= $idx + 1 ?></td>
                                 <td class="py-2.5 px-3.5 font-semibold text-slate-900"><?= esc($p['nama']) ?></td>
                                 <td class="py-2.5 px-3.5 text-slate-700 tabular-nums">
