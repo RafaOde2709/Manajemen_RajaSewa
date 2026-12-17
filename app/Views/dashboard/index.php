@@ -364,7 +364,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                                                 class="flex-1 min-h-[44px] px-3 py-2 rounded-lg bg-raja-700 hover:bg-raja-800 text-white text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                             Validasi Balik
                                         </button>
-                                    <?php else: ?>
+                                    <?php elseif (($user['role'] ?? 'admin') === 'owner'): ?>
                                         <button type="button"
                                                 data-modal-open="modal-confirm"
                                                 data-action="<?= base_url('peminjaman/batal-validasi/' . (int) $item['id']) ?>"
@@ -394,21 +394,23 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                                         </svg>
                                     </button>
 
-                                    <button type="button"
-                                            data-modal-open="modal-confirm"
-                                            data-action="<?= base_url('peminjaman/delete/' . (int) $item['id']) ?>"
-                                            data-title="Hapus Catatan Aset Keluar?"
-                                            data-message="Data <?= esc($item['nama_barang']) ?> untuk <?= esc($item['nama_peminjam']) ?> akan dihapus permanen. Jika statusnya Belum Balik, stok otomatis dikembalikan."
-                                            data-submit-label="Ya, Hapus"
-                                            data-variant="danger"
-                                            aria-label="Hapus <?= esc($item['nama_barang']) ?>"
-                                            class="min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
-                                        <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                            <path d="M3 6h18"></path>
-                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                        </svg>
-                                    </button>
+                                    <?php if (($user['role'] ?? 'admin') === 'owner'): ?>
+                                        <button type="button"
+                                                data-modal-open="modal-confirm"
+                                                data-action="<?= base_url('peminjaman/delete/' . (int) $item['id']) ?>"
+                                                data-title="Hapus Catatan Aset Keluar?"
+                                                data-message="Data <?= esc($item['nama_barang']) ?> untuk <?= esc($item['nama_peminjam']) ?> akan dihapus permanen. Jika statusnya Belum Balik, stok otomatis dikembalikan."
+                                                data-submit-label="Ya, Hapus"
+                                                data-variant="danger"
+                                                aria-label="Hapus <?= esc($item['nama_barang']) ?>"
+                                                class="min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                                            <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <path d="M3 6h18"></path>
+                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                            </svg>
+                                        </button>
+                                    <?php endif; ?>
                                 </div>
                             </article>
                         <?php endforeach; ?>
@@ -480,7 +482,7 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                                                             class="min-h-[36px] px-3 py-1.5 rounded-lg border border-raja-700 bg-raja-50 hover:bg-raja-700 text-raja-700 hover:text-white text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-raja-700">
                                                         Validasi Balik
                                                     </button>
-                                                <?php else: ?>
+                                                <?php elseif (($user['role'] ?? 'admin') === 'owner'): ?>
                                                     <button type="button"
                                                             data-modal-open="modal-confirm"
                                                             data-action="<?= base_url('peminjaman/batal-validasi/' . (int) $item['id']) ?>"
@@ -510,21 +512,23 @@ $buildDashboardUrl = static function (?string $status = null, ?string $search = 
                                                     </svg>
                                                 </button>
 
-                                                <button type="button"
-                                                        data-modal-open="modal-confirm"
-                                                        data-action="<?= base_url('peminjaman/delete/' . (int) $item['id']) ?>"
-                                                        data-title="Hapus Catatan Aset Keluar?"
-                                                        data-message="Data <?= esc($item['nama_barang']) ?> untuk <?= esc($item['nama_peminjam']) ?> akan dihapus permanen. Jika statusnya Belum Balik, stok otomatis dikembalikan."
-                                                        data-submit-label="Ya, Hapus"
-                                                        data-variant="danger"
-                                                        aria-label="Hapus <?= esc($item['nama_barang']) ?>"
-                                                        class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
-                                                    <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                        <path d="M3 6h18"></path>
-                                                        <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                                        <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                                    </svg>
-                                                </button>
+                                                <?php if (($user['role'] ?? 'admin') === 'owner'): ?>
+                                                    <button type="button"
+                                                            data-modal-open="modal-confirm"
+                                                            data-action="<?= base_url('peminjaman/delete/' . (int) $item['id']) ?>"
+                                                            data-title="Hapus Catatan Aset Keluar?"
+                                                            data-message="Data <?= esc($item['nama_barang']) ?> untuk <?= esc($item['nama_peminjam']) ?> akan dihapus permanen. Jika statusnya Belum Balik, stok otomatis dikembalikan."
+                                                            data-submit-label="Ya, Hapus"
+                                                            data-variant="danger"
+                                                            aria-label="Hapus <?= esc($item['nama_barang']) ?>"
+                                                            class="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                                                        <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                            <path d="M3 6h18"></path>
+                                                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                        </svg>
+                                                    </button>
+                                                <?php endif; ?>
                                             </div>
                                         </td>
                                     </tr>

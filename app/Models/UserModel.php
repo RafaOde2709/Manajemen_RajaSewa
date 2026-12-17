@@ -11,7 +11,7 @@ class UserModel extends Model
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useTimestamps    = true;
-    protected $allowedFields    = ['name', 'username', 'password_hash'];
+    protected $allowedFields    = ['name', 'username', 'role', 'password_hash'];
 
     public function findByUsername(string $username): ?array
     {

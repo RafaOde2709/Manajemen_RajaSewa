@@ -56,6 +56,22 @@ class Cookie extends BaseConfig
      */
     public bool $secure = false;
 
+    public function __construct()
+    {
+        parent::__construct();
+
+        if (! $this->secure && PHP_SAPI !== 'cli') {
+            $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+            $isHttps        = $forwardedProto === 'https'
+                || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
+
+            if ($isHttps) {
+                $this->secure = true;
+            }
+        }
+    }
+
     /**
      * --------------------------------------------------------------------------
      * Cookie HTTPOnly

@@ -2,6 +2,12 @@
 .gitignore
 .agent
 anti-slop
+docs
+design.md
+docker-compose.yml
+README.md
+builds
+env
 node_modules
 vendor
 tests

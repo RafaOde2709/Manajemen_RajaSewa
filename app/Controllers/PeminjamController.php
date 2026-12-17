@@ -82,24 +82,16 @@ class PeminjamController extends BaseController
 
     public function delete(int $id)
     {
-        $peminjamModel = new PeminjamModel();
-        $existing      = $peminjamModel->find($id);
+        try {
+            $peminjamModel = new PeminjamModel();
+            $peminjamModel->deleteSafe($id);
+        } catch (\RuntimeException $e) {
+            return redirect()->to('/peminjam')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamController::delete failed: {msg}', ['msg' => $e->getMessage()]);
 
-        if (! $existing) {
-            return redirect()->to('/peminjam')->with('error', 'Data peminjam tidak ditemukan.');
+            return redirect()->to('/peminjam')->with('error', 'Terjadi kesalahan sistem saat menghapus peminjam.');
         }
-
-        if ($peminjamModel->getActiveLoanCount($id) > 0) {
-            return redirect()->to('/peminjam')
-                ->with('error', 'Peminjam tidak dapat dihapus karena masih memiliki aset berstatus Belum Balik.');
-        }
-
-        if ($peminjamModel->hasAnyLoanHistory($id)) {
-            return redirect()->to('/peminjam')
-                ->with('error', 'Peminjam tidak dapat dihapus karena sudah memiliki riwayat transaksi.');
-        }
-
-        $peminjamModel->delete($id);
 
         return redirect()->to('/peminjam')->with('success', 'Data peminjam berhasil dihapus.');
     }

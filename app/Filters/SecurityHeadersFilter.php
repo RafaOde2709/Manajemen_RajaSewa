@@ -38,6 +38,7 @@ class SecurityHeadersFilter implements FilterInterface
         }
 
         $response->setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+        $response->setHeader('X-Robots-Tag', 'noindex, nofollow');
 
         // Enforce strict CSP in production without interfering with CI4 DebugToolbar during local dev
         if (ENVIRONMENT === 'production') {

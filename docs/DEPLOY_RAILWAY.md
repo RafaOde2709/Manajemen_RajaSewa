@@ -46,8 +46,8 @@ Panduan ini menyiapkan aplikasi **Manajemen RajaSewa** agar tetap aktif 24/7 di 
 
 ---
 
-## Akun Login Awal (Hasil Auto-Seed Pertama)
-- **Username:** `ahyar` atau `admin`
-- **Password:** `rajasewa_2027`
+## Akun Login Awal (Seed Pertama Kali)
+- **Username:** `ahyar` (role `owner`) atau `admin` (role `admin`)
+- **Cara Seed Pertama Kali:** Set sementara environment variable `AUTO_SEED=true`, `SEED_OWNER_PASSWORD`, dan `SEED_ADMIN_PASSWORD` di Railway untuk deploy pertama. Setelah akun terbuat, segera hapus `SEED_*_PASSWORD` dan ubah `AUTO_SEED=false`.
 
 > **Catatan Lokal:** Setup lokal (`docker compose up -d` di `http://localhost:8080/`) tetap berjalan normal seperti biasa tanpa terpengaruh konfigurasi Railway.

@@ -28,7 +28,7 @@ if [ -n "${RAILWAY_ENVIRONMENT:-}" ] || [ "${AUTO_MIGRATE:-false}" = "true" ]; t
     ATTEMPT=1
     while [ "$ATTEMPT" -le 8 ]; do
         if php /var/www/html/spark migrate --all; then
-            if [ "${AUTO_SEED:-true}" = "true" ]; then
+            if [ "${AUTO_SEED:-false}" = "true" ]; then
                 php /var/www/html/spark db:seed DatabaseSeeder || true
             fi
             break

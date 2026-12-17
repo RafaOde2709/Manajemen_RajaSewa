@@ -96,7 +96,7 @@ $jsVer       = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
 
                             <div>
                                 <label for="username" class="block text-sm font-medium text-slate-700 mb-1.5">Username</label>
-                                <input type="text" id="username" name="username" value="<?= esc(old('username')) ?>"
+                                <input type="text" id="username" name="username" value="<?= esc(session()->getFlashdata('old_username') ?? '') ?>"
                                        required autocomplete="username" autofocus
                                        placeholder="Masukkan username"
                                        aria-invalid="<?= isset($fieldErrors['username']) ? 'true' : 'false' ?>"
