@@ -13,8 +13,9 @@ if (str_starts_with($currentUri, 'barang')) {
     $crumbGroup = 'Master Data';
     $crumbPage  = 'Master Peminjam';
 }
-$userName = $user['name'] ?? 'Admin';
-$cssVer   = (string) (@filemtime(FCPATH . 'assets/css/app.css') ?: '1');
+$userName  = $user['name'] ?? 'Admin';
+$userRole  = ($user['role'] ?? 'admin') === 'owner' ? 'Owner' : 'Admin';
+$cssVer    = (string) (@filemtime(FCPATH . 'assets/css/app.css') ?: '1');
 $jsVer    = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
 ?>
 <!doctype html>
@@ -177,6 +178,7 @@ $jsVer    = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
                     <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-raja-800/80 border border-white/15 text-xs">
                         <span class="h-2 w-2 rounded-full bg-raja-200" aria-hidden="true"></span>
                         <span class="font-semibold text-white"><?= esc($userName) ?></span>
+                        <span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-semibold uppercase tracking-wide text-raja-50"><?= esc($userRole) ?></span>
                     </div>
                     <form method="post" action="<?= base_url('logout') ?>">
                         <?= csrf_field() ?>
@@ -206,6 +208,7 @@ $jsVer    = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
 
                 <div class="flex items-center gap-2 shrink-0">
                     <span class="text-xs font-medium text-raja-50 max-w-[110px] truncate"><?= esc($userName) ?></span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-semibold uppercase text-raja-50"><?= esc($userRole) ?></span>
                     <form method="post" action="<?= base_url('logout') ?>">
                         <?= csrf_field() ?>
                         <button type="submit"

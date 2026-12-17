@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use CodeIgniter\Model;
+use RuntimeException;
 
 class PeminjamModel extends Model
 {
@@ -64,5 +65,44 @@ class PeminjamModel extends Model
             ->orderBy('p.nama', 'ASC')
             ->get()
             ->getResultArray();
+    }
+
+    public function deleteSafe(int $id): void
+    {
+        $this->db->transBegin();
+
+        try {
+            $existing = $this->db->query(
+                'SELECT id FROM peminjam WHERE id = ? FOR UPDATE',
+                [$id]
+            )->getRowArray();
+
+            if (! $existing) {
+                throw new RuntimeException('Data peminjam tidak ditemukan.');
+            }
+
+            $activeCount = (int) $this->db->table('peminjaman_aset')
+                ->where('peminjam_id', $id)
+                ->where('sudah_balik', 'T')
+                ->countAllResults();
+
+            if ($activeCount > 0) {
+                throw new RuntimeException('Peminjam tidak dapat dihapus karena masih memiliki aset berstatus Belum Balik.');
+            }
+
+            $historyCount = (int) $this->db->table('peminjaman_aset')
+                ->where('peminjam_id', $id)
+                ->countAllResults();
+
+            if ($historyCount > 0) {
+                throw new RuntimeException('Peminjam tidak dapat dihapus karena sudah memiliki riwayat transaksi.');
+            }
+
+            $this->db->table('peminjam')->where('id', $id)->delete();
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
     }
 }

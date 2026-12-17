@@ -159,21 +159,23 @@ foreach ($peminjam_list as $pCheck) {
                             Edit
                         </button>
 
-                        <button type="button"
-                                data-modal-open="modal-confirm"
-                                data-action="<?= base_url('peminjam/delete/' . (int) $p['id']) ?>"
-                                data-title="Hapus Peminjam?"
-                                data-message="Hapus <?= esc($p['nama']) ?> dari Master Peminjam? Peminjam dengan barang aktif atau riwayat transaksi akan ditolak."
-                                data-submit-label="Ya, Hapus"
-                                data-variant="danger"
-                                aria-label="Hapus <?= esc($p['nama']) ?>"
-                                class="min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
-                            <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M3 6h18"></path>
-                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                            </svg>
-                        </button>
+                        <?php if (($user['role'] ?? 'admin') === 'owner'): ?>
+                            <button type="button"
+                                    data-modal-open="modal-confirm"
+                                    data-action="<?= base_url('peminjam/delete/' . (int) $p['id']) ?>"
+                                    data-title="Hapus Peminjam?"
+                                    data-message="Hapus <?= esc($p['nama']) ?> dari Master Peminjam? Peminjam dengan barang aktif atau riwayat transaksi akan ditolak."
+                                    data-submit-label="Ya, Hapus"
+                                    data-variant="danger"
+                                    aria-label="Hapus <?= esc($p['nama']) ?>"
+                                    class="min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                                <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                            </button>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
@@ -240,21 +242,23 @@ foreach ($peminjam_list as $pCheck) {
                                             Edit
                                         </button>
 
-                                        <button type="button"
-                                                data-modal-open="modal-confirm"
-                                                data-action="<?= base_url('peminjam/delete/' . (int) $p['id']) ?>"
-                                                data-title="Hapus Peminjam?"
-                                                data-message="Hapus <?= esc($p['nama']) ?> dari Master Peminjam? Peminjam dengan barang aktif atau riwayat transaksi akan ditolak."
-                                                data-submit-label="Ya, Hapus"
-                                                data-variant="danger"
-                                                aria-label="Hapus <?= esc($p['nama']) ?>"
-                                                class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
-                                            <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                <path d="M3 6h18"></path>
-                                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                                            </svg>
-                                        </button>
+                                        <?php if (($user['role'] ?? 'admin') === 'owner'): ?>
+                                            <button type="button"
+                                                    data-modal-open="modal-confirm"
+                                                    data-action="<?= base_url('peminjam/delete/' . (int) $p['id']) ?>"
+                                                    data-title="Hapus Peminjam?"
+                                                    data-message="Hapus <?= esc($p['nama']) ?> dari Master Peminjam? Peminjam dengan barang aktif atau riwayat transaksi akan ditolak."
+                                                    data-submit-label="Ya, Hapus"
+                                                    data-variant="danger"
+                                                    aria-label="Hapus <?= esc($p['nama']) ?>"
+                                                    class="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                                                <svg class="w-4 h-4" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <path d="M3 6h18"></path>
+                                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                                </svg>
+                                            </button>
+                                        <?php endif; ?>
                                     </div>
                                 </td>
                             </tr>

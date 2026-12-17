@@ -11,7 +11,7 @@ class PeminjamanController extends BaseController
         $rules = [
             'barang_id'   => 'required|integer|is_not_unique[barang.id]',
             'peminjam_id' => 'required|integer|is_not_unique[peminjam.id]',
-            'jumlah'      => 'required|integer|greater_than_equal_to[1]',
+            'jumlah'      => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[100000]',
             'tgl_pinjam'  => 'permit_empty|valid_date[Y-m-d]',
             'catatan'     => 'permit_empty|max_length[1000]',
         ];
@@ -36,11 +36,18 @@ class PeminjamanController extends BaseController
                 'catatan'     => trim((string) $this->request->getPost('catatan')),
                 'created_by'  => (int) $user['id'],
             ]);
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('modal', 'modal-pinjam-create')
                 ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamanController::store failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('modal', 'modal-pinjam-create')
+                ->with('error', 'Terjadi kesalahan sistem saat mencatat aset keluar. Silakan coba lagi.');
         }
 
         return redirect()->to('/dashboard')
@@ -53,7 +60,7 @@ class PeminjamanController extends BaseController
         $rules = [
             'barang_id'   => 'required|integer|is_not_unique[barang.id]',
             'peminjam_id' => 'required|integer|is_not_unique[peminjam.id]',
-            'jumlah'      => 'required|integer|greater_than_equal_to[1]',
+            'jumlah'      => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[100000]',
             'tgl_pinjam'  => 'permit_empty|valid_date[Y-m-d]',
             'catatan'     => 'permit_empty|max_length[1000]',
         ];
@@ -76,12 +83,20 @@ class PeminjamanController extends BaseController
                 'tgl_pinjam'  => trim((string) $this->request->getPost('tgl_pinjam')),
                 'catatan'     => trim((string) $this->request->getPost('catatan')),
             ]);
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('modal', 'modal-pinjam-edit')
                 ->with('modal_action', base_url('peminjaman/update/' . $id))
                 ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamanController::update failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('modal', 'modal-pinjam-edit')
+                ->with('modal_action', base_url('peminjaman/update/' . $id))
+                ->with('error', 'Terjadi kesalahan sistem saat memperbarui peminjaman. Silakan coba lagi.');
         }
 
         return redirect()->to('/dashboard')
@@ -116,13 +131,22 @@ class PeminjamanController extends BaseController
                 (string) $this->request->getPost('tgl_balik'),
                 trim((string) $this->request->getPost('catatan'))
             );
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('modal', 'modal-validasi')
                 ->with('modal_action', base_url('peminjaman/validasi/' . $id))
                 ->with('modal_item_id', $id)
                 ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamanController::validasi failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('modal', 'modal-validasi')
+                ->with('modal_action', base_url('peminjaman/validasi/' . $id))
+                ->with('modal_item_id', $id)
+                ->with('error', 'Terjadi kesalahan sistem saat validasi pengembalian. Silakan coba lagi.');
         }
 
         return redirect()->to('/dashboard')
@@ -135,8 +159,12 @@ class PeminjamanController extends BaseController
         try {
             $model = new PeminjamanAsetModel();
             $model->cancelReturn($id);
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->to('/dashboard')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamanController::batalValidasi failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->to('/dashboard')->with('error', 'Terjadi kesalahan sistem saat membatalkan validasi.');
         }
 
         return redirect()->to('/dashboard')
@@ -149,8 +177,12 @@ class PeminjamanController extends BaseController
         try {
             $model = new PeminjamanAsetModel();
             $model->deleteWithStock($id);
-        } catch (\Throwable $e) {
+        } catch (\RuntimeException $e) {
             return redirect()->to('/dashboard')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'PeminjamanController::delete failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->to('/dashboard')->with('error', 'Terjadi kesalahan sistem saat menghapus peminjaman.');
         }
 
         return redirect()->to('/dashboard')->with('success', 'Data peminjaman berhasil dihapus.');

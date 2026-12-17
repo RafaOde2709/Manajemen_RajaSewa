@@ -211,22 +211,45 @@ class PeminjamanAsetModel extends Model
                         'Barang dan jumlah tidak bisa diubah karena sudah divalidasi balik. Batalkan validasi terlebih dahulu jika ingin mengubahnya.'
                     );
                 }
+
+                $newTglPinjam = (string) ($payload['tgl_pinjam'] ?? '');
+                if ($newTglPinjam !== '' && ! empty($existing['tgl_balik']) && $newTglPinjam > (string) $existing['tgl_balik']) {
+                    throw new RuntimeException(
+                        'Tanggal pinjam tidak boleh lebih lambat dari tanggal balik.'
+                    );
+                }
             } else {
-                // Kembalikan stok lama terlebih dahulu
+                $oldBarangId = (int) $existing['barang_id'];
+                $lockIds     = array_values(array_unique([$oldBarangId, $newBarangId]));
+                sort($lockIds, SORT_NUMERIC);
+
+                $lockedRows = [];
+                foreach ($lockIds as $lockId) {
+                    $row = $this->db->query(
+                        'SELECT id, nama_barang, stok_total, stok_tersedia FROM barang WHERE id = ? FOR UPDATE',
+                        [$lockId]
+                    )->getRowArray();
+                    if ($row) {
+                        $lockedRows[$lockId] = $row;
+                    }
+                }
+
+                if (! isset($lockedRows[$newBarangId])) {
+                    throw new RuntimeException('Barang tujuan tidak ditemukan.');
+                }
+
+                // Kembalikan stok lama terlebih dahulu (terbatas oleh stok_total)
                 $this->db->table('barang')
-                    ->where('id', (int) $existing['barang_id'])
-                    ->set('stok_tersedia', 'stok_tersedia + ' . (int) $existing['jumlah'], false)
+                    ->where('id', $oldBarangId)
+                    ->set('stok_tersedia', 'LEAST(stok_total, stok_tersedia + ' . (int) $existing['jumlah'] . ')', false)
+                    ->set('updated_at', $now)
                     ->update();
 
-                // Kunci barang target dan cek ketersediaan stok baru
+                // Hitung ketersediaan aktual barang target setelah pengembalian stok lama
                 $targetBarang = $this->db->query(
                     'SELECT id, nama_barang, stok_tersedia FROM barang WHERE id = ? FOR UPDATE',
                     [$newBarangId]
                 )->getRowArray();
-
-                if (! $targetBarang) {
-                    throw new RuntimeException('Barang tujuan tidak ditemukan.');
-                }
 
                 if ((int) $targetBarang['stok_tersedia'] < $newJumlah) {
                     throw new RuntimeException(
@@ -275,6 +298,10 @@ class PeminjamanAsetModel extends Model
 
             if ($existing['sudah_balik'] === 'Y') {
                 throw new RuntimeException('Transaksi ini sudah divalidasi balik sebelumnya.');
+            }
+
+            if (! empty($existing['tgl_pinjam']) && $tglBalik < (string) $existing['tgl_pinjam']) {
+                throw new RuntimeException('Tanggal balik tidak boleh lebih awal dari tanggal pinjam.');
             }
 
             $now = date('Y-m-d H:i:s');

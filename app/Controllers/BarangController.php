@@ -51,7 +51,7 @@ class BarangController extends BaseController
             'kode_barang' => 'permit_empty|max_length[30]|is_unique[barang.kode_barang]',
             'nama_barang' => 'required|max_length[150]',
             'kategori'    => 'permit_empty|max_length[80]',
-            'stok_total'  => 'required|integer|greater_than_equal_to[1]',
+            'stok_total'  => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[100000]',
             'kondisi'     => 'required|in_list[baik,rusak_ringan,perbaikan]',
             'catatan'     => 'permit_empty|max_length[1000]',
         ];
@@ -94,7 +94,7 @@ class BarangController extends BaseController
             'kode_barang' => "permit_empty|max_length[30]|is_unique[barang.kode_barang,id,{$id}]",
             'nama_barang' => 'required|max_length[150]',
             'kategori'    => 'permit_empty|max_length[80]',
-            'stok_total'  => 'required|integer|greater_than_equal_to[1]',
+            'stok_total'  => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[100000]',
             'kondisi'     => 'required|in_list[baik,rusak_ringan,perbaikan]',
             'catatan'     => 'permit_empty|max_length[1000]',
         ];
@@ -108,53 +108,49 @@ class BarangController extends BaseController
                 ->with('error', 'Gagal memperbarui barang. Periksa isian form.');
         }
 
-        $newStokTotal  = (int) $this->request->getPost('stok_total');
-        $sedangDipinjam = $barangModel->getActiveBorrowedQty($id);
+        $newStokTotal = (int) $this->request->getPost('stok_total');
+        $kode         = trim((string) $this->request->getPost('kode_barang'));
 
-        if ($newStokTotal < $sedangDipinjam) {
+        try {
+            $barangModel->updateWithStockLock($id, [
+                'kode_barang' => $kode !== '' ? strtoupper($kode) : null,
+                'nama_barang' => strtoupper(trim((string) $this->request->getPost('nama_barang'))),
+                'kategori'    => trim((string) $this->request->getPost('kategori')) ?: null,
+                'stok_total'  => $newStokTotal,
+                'kondisi'     => (string) $this->request->getPost('kondisi'),
+                'catatan'     => trim((string) $this->request->getPost('catatan')) ?: null,
+            ]);
+        } catch (\RuntimeException $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('modal', 'modal-barang-edit')
                 ->with('modal_action', base_url('barang/update/' . $id))
-                ->with('errors', ['stok_total' => "Minimal {$sedangDipinjam} unit karena sedang dipinjam."])
-                ->with('error', "Stok total tidak boleh kurang dari jumlah yang sedang dipinjam ({$sedangDipinjam} unit).");
+                ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'BarangController::update failed: {msg}', ['msg' => $e->getMessage()]);
+
+            return redirect()->back()
+                ->withInput()
+                ->with('modal', 'modal-barang-edit')
+                ->with('modal_action', base_url('barang/update/' . $id))
+                ->with('error', 'Terjadi kesalahan sistem saat memperbarui barang.');
         }
-
-        $kode = trim((string) $this->request->getPost('kode_barang'));
-
-        $barangModel->update($id, [
-            'kode_barang'   => $kode !== '' ? strtoupper($kode) : null,
-            'nama_barang'   => strtoupper(trim((string) $this->request->getPost('nama_barang'))),
-            'kategori'      => trim((string) $this->request->getPost('kategori')) ?: null,
-            'stok_total'    => $newStokTotal,
-            'stok_tersedia' => $newStokTotal - $sedangDipinjam,
-            'kondisi'       => (string) $this->request->getPost('kondisi'),
-            'catatan'       => trim((string) $this->request->getPost('catatan')) ?: null,
-        ]);
 
         return redirect()->to('/barang')->with('success', 'Data barang berhasil diperbarui.');
     }
 
     public function delete(int $id)
     {
-        $barangModel = new BarangModel();
-        $existing    = $barangModel->find($id);
+        try {
+            $barangModel = new BarangModel();
+            $barangModel->deleteSafe($id);
+        } catch (\RuntimeException $e) {
+            return redirect()->to('/barang')->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            log_message('error', 'BarangController::delete failed: {msg}', ['msg' => $e->getMessage()]);
 
-        if (! $existing) {
-            return redirect()->to('/barang')->with('error', 'Barang tidak ditemukan.');
+            return redirect()->to('/barang')->with('error', 'Terjadi kesalahan sistem saat menghapus barang.');
         }
-
-        if ($barangModel->getActiveBorrowedQty($id) > 0) {
-            return redirect()->to('/barang')
-                ->with('error', 'Barang tidak dapat dihapus karena masih sedang dipinjam (status Belum Balik).');
-        }
-
-        if ($barangModel->hasAnyLoanHistory($id)) {
-            return redirect()->to('/barang')
-                ->with('error', 'Barang tidak dapat dihapus karena sudah memiliki riwayat transaksi peminjaman.');
-        }
-
-        $barangModel->delete($id);
 
         return redirect()->to('/barang')->with('success', 'Barang berhasil dihapus.');
     }

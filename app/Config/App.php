@@ -22,16 +22,29 @@ class App extends BaseConfig
     {
         parent::__construct();
 
-        // Auto-adapt baseURL for localhost, LAN IP, and Cloudflare/Ngrok HTTPS tunnels
+        $extraHosts = (string) env('APP_ALLOWED_HOSTNAMES', '');
+        if ($extraHosts !== '') {
+            foreach (explode(',', $extraHosts) as $candidate) {
+                $candidate = strtolower(trim($candidate));
+                if ($candidate !== '' && ! in_array($candidate, $this->allowedHostnames, true)) {
+                    $this->allowedHostnames[] = $candidate;
+                }
+            }
+        }
+
+        // Auto-adapt baseURL only for explicitly whitelisted hostnames
         if (PHP_SAPI !== 'cli' && ! empty($_SERVER['HTTP_HOST'])) {
             $host = (string) $_SERVER['HTTP_HOST'];
             if (preg_match('/^[a-zA-Z0-9.-]+(:\d+)?$/', $host) === 1) {
-                $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
-                $isHttps        = $forwardedProto === 'https'
-                    || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-                    || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
+                $hostnameOnly = strtolower((string) preg_replace('/:\d+$/', '', $host));
+                if (in_array($hostnameOnly, $this->allowedHostnames, true)) {
+                    $forwardedProto = strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''));
+                    $isHttps        = $forwardedProto === 'https'
+                        || (! empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+                        || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
 
-                $this->baseURL = ($isHttps ? 'https' : 'http') . '://' . $host . '/';
+                    $this->baseURL = ($isHttps ? 'https' : 'http') . '://' . $host . '/';
+                }
             }
         }
     }
@@ -47,7 +60,11 @@ class App extends BaseConfig
      *
      * @var list<string>
      */
-    public array $allowedHostnames = [];
+    public array $allowedHostnames = [
+        'manajemenrajasewa-production.up.railway.app',
+        'localhost',
+        '127.0.0.1',
+    ];
 
     /**
      * --------------------------------------------------------------------------

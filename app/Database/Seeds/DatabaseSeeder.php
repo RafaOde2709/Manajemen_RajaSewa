@@ -15,13 +15,22 @@ class DatabaseSeeder extends Seeder
             return;
         }
 
-        // 1. Seed Users (Admin)
+        $ownerPassword = (string) env('SEED_OWNER_PASSWORD', '');
+        $adminPassword = (string) env('SEED_ADMIN_PASSWORD', '');
+        if ($ownerPassword === '' || $adminPassword === '') {
+            throw new \RuntimeException(
+                'SEED_OWNER_PASSWORD dan SEED_ADMIN_PASSWORD wajib diisi di environment sebelum menjalankan DatabaseSeeder.'
+            );
+        }
+
+        // 1. Seed Users (Owner & Admin)
         $this->db->table('users')->insertBatch([
             [
                 'id'            => 1,
                 'name'          => 'AHYAR',
                 'username'      => 'ahyar',
-                'password_hash' => password_hash('rajasewa_2027', PASSWORD_DEFAULT),
+                'role'          => 'owner',
+                'password_hash' => password_hash($ownerPassword, PASSWORD_DEFAULT),
                 'created_at'    => $now,
                 'updated_at'    => $now,
             ],
@@ -29,7 +38,8 @@ class DatabaseSeeder extends Seeder
                 'id'            => 2,
                 'name'          => 'ADMIN RAJASEWA',
                 'username'      => 'admin',
-                'password_hash' => password_hash('rajasewa_2027', PASSWORD_DEFAULT),
+                'role'          => 'admin',
+                'password_hash' => password_hash($adminPassword, PASSWORD_DEFAULT),
                 'created_at'    => $now,
                 'updated_at'    => $now,
             ],
