@@ -21,7 +21,7 @@ $jsVer       = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
         <aside class="hidden lg:flex lg:col-span-5 xl:col-span-5 relative overflow-hidden flex-col justify-between bg-[#1E2229] text-white p-10 xl:p-12 border-r border-slate-800">
             <picture aria-hidden="true" class="pointer-events-none absolute inset-0">
                 <source srcset="<?= base_url('camera.webp') ?>" type="image/webp">
-                <img src="<?= base_url('camera.jpg') ?>" alt="" width="1200" height="800" class="h-full w-full object-cover object-center">
+                <img src="<?= base_url('camera.jpg') ?>" alt="" width="1200" height="800" fetchpriority="high" class="h-full w-full object-cover object-center">
             </picture>
             <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-[#1E2229]/80"></div>
 
@@ -29,7 +29,7 @@ $jsVer       = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
                 <span class="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[#1E2229] p-1.5 border border-white/15">
                     <picture class="h-full w-full">
                         <source srcset="<?= base_url('logo-112-light.webp') ?>" type="image/webp">
-                        <img src="<?= base_url('logo-112-light.png') ?>" alt="Logo RajaSewa" width="112" height="112" fetchpriority="high" class="h-full w-full object-contain">
+                        <img src="<?= base_url('logo-112-light.png') ?>" alt="Logo RajaSewa" width="112" height="112" class="h-full w-full object-contain">
                     </picture>
                 </span>
                 <div>
@@ -76,7 +76,7 @@ $jsVer       = (string) (@filemtime(FCPATH . 'assets/js/app.js') ?: '1');
                         <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E2229] p-1 border border-white/15">
                             <picture class="h-full w-full">
                                 <source srcset="<?= base_url('logo-112-light.webp') ?>" type="image/webp">
-                                <img src="<?= base_url('logo-112-light.png') ?>" alt="Logo RajaSewa" width="112" height="112" fetchpriority="high" class="h-full w-full object-contain">
+                                <img src="<?= base_url('logo-112-light.png') ?>" alt="Logo RajaSewa" width="112" height="112" class="h-full w-full object-contain">
                             </picture>
                         </span>
                         <div>
